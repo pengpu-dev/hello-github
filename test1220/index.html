@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💕 情侣点菜做饭</title>
+<style>
+  :root {
+    --pink: #ff6b8a;
+    --pink-deep: #e84a6b;
+    --pink-soft: #ffe3ea;
+    --cream: #fff8f5;
+    --bg: #fff4f0;
+    --ink: #3d2c33;
+    --muted: #a08a92;
+    --card: #ffffff;
+    --green: #4caf7d;
+    --amber: #f6a94a;
+    --blue: #5b9bd5;
+    --line: #f3e2e6;
+    --shadow: 0 6px 24px rgba(232, 74, 107, .10);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: linear-gradient(160deg, #fff4f0 0%, #ffe3ea 100%);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .app {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 16px 90px;
+  }
+
+  /* 头部 */
+  header {
+    padding: 26px 4px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand .logo {
+    width: 46px; height: 46px; border-radius: 14px; flex: none;
+    background: linear-gradient(135deg, var(--pink), var(--pink-deep));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; box-shadow: var(--shadow);
+  }
+  .brand h1 { font-size: 20px; letter-spacing: 1px; white-space: nowrap; }
+  .brand p { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+  .head-right { display: flex; align-items: center; gap: 8px; flex: none; }
+  .sync-pill {
+    font-size: 11px; padding: 4px 10px; border-radius: 20px;
+    background: #f0f0f0; color: var(--muted); white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .sync-pill.on { background: #e6f7ef; color: var(--green); }
+  .sync-pill.warn { background: #fff3e0; color: var(--amber); }
+  .icon-btn {
+    border: none; background: var(--card); cursor: pointer;
+    width: 42px; height: 42px; border-radius: 12px; font-size: 18px;
+    box-shadow: var(--shadow); color: var(--pink-deep);
+    transition: transform .15s;
+  }
+  .icon-btn:hover { transform: scale(1.06); }
+
+  /* 昵称条 */
+  .couple-bar { display: flex; gap: 12px; margin: 8px 0 16px; }
+  .couple-bar .person {
+    flex: 1; background: var(--card); border-radius: var(--radius);
+    padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+    box-shadow: var(--shadow); cursor: pointer;
+  }
+  .couple-bar .avatar {
+    width: 44px; height: 44px; border-radius: 50%; flex: none;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+  }
+  .couple-bar .a .avatar { background: #ffe0e8; }
+  .couple-bar .b .avatar { background: #ddeeff; }
+  .couple-bar .name { font-weight: 700; font-size: 15px; }
+  .couple-bar .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .couple-bar .edit-hint { margin-left: auto; color: var(--muted); font-size: 16px; }
+
+  /* 标签页 */
+  .tabs {
+    display: flex; gap: 8px; background: var(--card); border-radius: var(--radius);
+    padding: 6px; box-shadow: var(--shadow); margin-bottom: 16px;
+    position: sticky; top: 8px; z-index: 5;
+  }
+  .tabs button {
+    flex: 1; border: none; background: transparent; cursor: pointer;
+    padding: 10px 4px; border-radius: 12px; font-size: 14px; color: var(--muted);
+    transition: all .2s; white-space: nowrap;
+  }
+  .tabs button.active { background: var(--pink); color: #fff; font-weight: 700; box-shadow: 0 4px 12px rgba(232,74,107,.35); }
+
+  .view { display: none; animation: fade .25s; }
+  .view.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 18px;
+    box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .card h2 { font-size: 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .card h2 .badge {
+    background: var(--pink-soft); color: var(--pink-deep);
+    font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600;
+  }
+
+  /* 今日菜单 */
+  .order-slot {
+    border: 2px dashed var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px;
+    transition: all .2s;
+  }
+  .order-slot .slot-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .order-slot .slot-head .who { font-weight: 700; }
+  .order-slot .slot-head .count { font-size: 12px; color: var(--muted); }
+  .order-slot .slot-head .actions { margin-left: auto; display: flex; gap: 6px; }
+  .chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--bg); border-radius: 20px; padding: 7px 12px;
+    font-size: 14px; border: 1px solid var(--line);
+  }
+  .chip .del { cursor: pointer; color: var(--muted); font-size: 14px; line-height: 1; }
+  .chip .del:hover { color: var(--pink-deep); }
+  .empty { color: var(--muted); font-size: 13px; padding: 4px 0; }
+
+  .btn {
+    border: none; cursor: pointer; border-radius: 12px; font-size: 14px;
+    padding: 11px 18px; font-weight: 600; transition: all .18s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--pink); color: #fff; box-shadow: 0 4px 14px rgba(232,74,107,.3); }
+  .btn-primary:hover { background: var(--pink-deep); }
+  .btn-ghost { background: var(--pink-soft); color: var(--pink-deep); }
+  .btn-danger { background: #fff0f0; color: #e05252; }
+  .btn-block { width: 100%; }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row .btn { flex: 1; }
+
+  .lucky-box {
+    background: linear-gradient(135deg, #fff0f4, #ffeef7); text-align: center;
+  }
+  .lucky-result {
+    font-size: 40px; margin: 10px 0 4px; min-height: 54px;
+    animation: pop .4s;
+  }
+  @keyframes pop { 0% { transform: scale(.5); } 60% { transform: scale(1.2); } 100% { transform: scale(1); } }
+  .lucky-result .name { font-size: 22px; font-weight: 800; display: block; margin-top: 4px; }
+
+  /* 菜谱库 */
+  .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+  .toolbar input {
+    flex: 1; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+    font-size: 14px; outline: none; background: var(--bg); min-width: 0;
+  }
+  .toolbar input:focus { border-color: var(--pink); }
+  .cat-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .cat-filter button {
+    border: 1px solid var(--line); background: #fff; border-radius: 20px;
+    padding: 6px 14px; font-size: 13px; cursor: pointer; color: var(--ink);
+  }
+  .cat-filter button.active { background: var(--pink); color: #fff; border-color: var(--pink); }
+
+  .dish-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dish-card {
+    border: 1px solid var(--line); border-radius: 14px; padding: 12px;
+    cursor: pointer; transition: all .18s; background: #fff;
+  }
+  .dish-card:hover { border-color: var(--pink); box-shadow: var(--shadow); }
+  .dish-card .dish-top { display: flex; align-items: center; gap: 8px; }
+  .dish-card .dish-emoji { font-size: 26px; }
+  .dish-card .dish-name { font-weight: 700; font-size: 15px; }
+  .dish-card .dish-cat { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .dish-card .dish-ing {
+    font-size: 12px; color: var(--muted); margin-top: 6px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  @media (max-width: 480px) { .dish-list { grid-template-columns: 1fr; } }
+
+  /* 买菜清单 */
+  .shop-item {
+    display: flex; align-items: center; gap: 10px; padding: 11px 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .shop-item:last-child { border-bottom: none; }
+  .shop-item input[type=checkbox] {
+    width: 20px; height: 20px; accent-color: var(--pink); cursor: pointer; flex: none;
+  }
+  .shop-item .txt { flex: 1; font-size: 15px; }
+  .shop-item.done .txt { text-decoration: line-through; color: var(--muted); }
+  .shop-item .src { font-size: 11px; color: var(--muted); }
+  .shop-item .rm { cursor: pointer; color: var(--muted); border: none; background: none; font-size: 16px; }
+  .shop-add { display: flex; gap: 8px; margin-top: 12px; }
+  .shop-add input {
+    flex: 1; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 14px; outline: none; min-width: 0;
+  }
+  .progress { height: 8px; background: var(--line); border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
+  .progress .bar { height: 100%; background: linear-gradient(90deg, var(--pink), var(--green)); border-radius: 10px; transition: width .3s; }
+
+  /* 做饭记录 */
+  .record-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .record-item:last-child { border-bottom: none; }
+  .record-item .r-emoji { font-size: 26px; }
+  .record-item .r-main { flex: 1; }
+  .record-item .r-title { font-weight: 700; font-size: 15px; }
+  .record-item .r-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .record-item .r-del { cursor: pointer; color: var(--muted); border: none; background: none; font-size: 16px; }
+
+  /* 弹窗 */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(61,44,51,.45); z-index: 100;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    background: #fff; width: 100%; max-width: 760px; border-radius: 24px 24px 0 0;
+    padding: 20px 18px 26px; max-height: 88vh; display: flex; flex-direction: column;
+    animation: up .25s;
+  }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .modal .m-head { display: flex; align-items: center; margin-bottom: 12px; }
+  .modal .m-head h3 { font-size: 17px; }
+  .modal .m-head .close { margin-left: auto; border: none; background: var(--bg); width: 34px; height: 34px; border-radius: 10px; cursor: pointer; font-size: 16px; }
+  .modal .m-body { overflow-y: auto; flex: 1; }
+  .pick-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px;
+    cursor: pointer; border: 1px solid transparent; margin-bottom: 4px;
+  }
+  .pick-item:hover { background: var(--bg); }
+  .pick-item.selected { background: var(--pink-soft); border-color: var(--pink); }
+  .pick-item .p-emoji { font-size: 24px; }
+  .pick-item .p-name { font-weight: 600; }
+  .pick-item .p-ing { font-size: 12px; color: var(--muted); }
+  .pick-item .p-check { margin-left: auto; font-size: 20px; color: var(--pink); }
+  .modal .m-foot { padding-top: 14px; display: flex; gap: 10px; }
+  .modal .m-foot .btn { flex: 1; }
+  .modal .m-foot .btn-fixed { flex: 0 0 auto; }
+
+  .form-field { margin-bottom: 12px; }
+  .form-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .form-field input, .form-field select, .form-field textarea {
+    width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px;
+    font-size: 14px; outline: none; font-family: inherit; background: var(--bg);
+  }
+  .form-field textarea { resize: vertical; min-height: 70px; }
+  .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--pink); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: #fff; padding: 12px 22px; border-radius: 30px;
+    font-size: 14px; opacity: 0; pointer-events: none; transition: all .3s; z-index: 200;
+    max-width: 86vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .footer-note { text-align: center; color: var(--muted); font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">🍽️</div>
+      <div>
+        <h1>情侣点菜做饭</h1>
+        <p>两个人也要好好吃饭呀</p>
+      </div>
+    </div>
+    <div class="head-right">
+      <span class="sync-pill" id="syncStatus">📴 本地模式</span>
+      <button class="icon-btn" id="btnSettings" title="设置">⚙️</button>
+    </div>
+  </header>
+
+  <div class="couple-bar">
+    <div class="person a" id="personA">
+      <div class="avatar">🧑</div>
+      <div><div class="name" id="nameA">宝贝A</div><div class="sub" id="countA">今天还没点菜</div></div>
+      <span class="edit-hint">✏️</span>
+    </div>
+    <div class="person b" id="personB">
+      <div class="avatar">👩</div>
+      <div><div class="name" id="nameB">宝贝B</div><div class="sub" id="countB">今天还没点菜</div></div>
+      <span class="edit-hint">✏️</span>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button data-view="today" class="active">📅 今日菜单</button>
+    <button data-view="cookbook">📖 菜谱库</button>
+    <button data-view="shopping">🛒 买菜清单</button>
+    <button data-view="record">🍳 做饭记录</button>
+  </nav>
+
+  <!-- 今日菜单 -->
+  <section class="view active" id="view-today">
+    <div class="card">
+      <h2>今日点菜 <span class="badge" id="todayDate"></span></h2>
+      <div class="order-slot" id="slotA"></div>
+      <div class="order-slot" id="slotB"></div>
+    </div>
+
+    <div class="card lucky-box">
+      <h2 style="justify-content:center">✨ 不知道吃什么？</h2>
+      <div class="lucky-result" id="luckyResult"><span style="font-size:20px;color:var(--muted)">点一下下面的按钮试试</span></div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="btn btn-primary" id="btnRandomDish">🎲 随机一道菜</button>
+        <button class="btn btn-ghost" id="btnRandomCook">👨‍🍳 随机谁做饭</button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-block" id="btnClearToday">🧹 清空今日点菜</button>
+    <p class="footer-note">点完菜，记得去「买菜清单」看要买什么～</p>
+  </section>
+
+  <!-- 菜谱库 -->
+  <section class="view" id="view-cookbook">
+    <div class="card">
+      <h2>菜谱库 <span class="badge" id="dishCount">0 道菜</span></h2>
+      <div class="toolbar">
+        <input type="text" id="searchDish" placeholder="🔍 搜索菜名 / 食材">
+        <button class="btn btn-primary" id="btnAddDish">＋ 加菜</button>
+      </div>
+      <div class="cat-filter" id="catFilter"></div>
+      <div class="dish-list" id="dishList"></div>
+    </div>
+  </section>
+
+  <!-- 买菜清单 -->
+  <section class="view" id="view-shopping">
+    <div class="card">
+      <h2>买菜清单 <span class="badge" id="shopDate"></span></h2>
+      <div class="progress"><div class="bar" id="shopProgress" style="width:0%"></div></div>
+      <div id="shopList"></div>
+      <div class="shop-add">
+        <input type="text" id="shopInput" placeholder="再加点别的，比如：牛奶、鸡蛋">
+        <button class="btn btn-primary" id="btnShopAdd">添加</button>
+      </div>
+    </div>
+    <button class="btn btn-ghost btn-block" id="btnRefreshShop">🔄 根据今日点菜重新生成</button>
+  </section>
+
+  <!-- 做饭记录 -->
+  <section class="view" id="view-record">
+    <div class="card">
+      <h2>做饭记录</h2>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnAddRecord">＋ 记一笔</button>
+      </div>
+      <div id="recordList" style="margin-top:14px"></div>
+    </div>
+  </section>
+</div>
+
+<!-- 选菜弹窗 -->
+<div class="modal-mask" id="pickMask">
+  <div class="modal">
+    <div class="m-head">
+      <h3 id="pickTitle">选择菜品</h3>
+      <button class="close" id="pickClose">✕</button>
+    </div>
+    <div class="m-body" id="pickBody"></div>
+    <div class="m-foot">
+      <button class="btn btn-ghost" id="pickCancel">取消</button>
+      <button class="btn btn-primary" id="pickOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 加菜/编辑弹窗 -->
+<div class="modal-mask" id="dishMask">
+  <div class="modal">
+    <div class="m-head">
+      <h3 id="dishTitle">添加菜品</h3>
+      <button class="close" id="dishClose">✕</button>
+    </div>
+    <div class="m-body">
+      <div class="form-field"><label>菜名 *</label><input type="text" id="fName" placeholder="如：西红柿炒鸡蛋"></div>
+      <div class="form-field"><label>表情符号</label><input type="text" id="fEmoji" placeholder="如 🍅 或留空自动"></div>
+      <div class="form-field"><label>分类</label>
+        <select id="fCat">
+          <option>荤菜</option><option>素菜</option><option>汤羹</option>
+          <option>主食</option><option>凉菜</option><option>甜品</option>
+        </select>
+      </div>
+      <div class="form-field"><label>食材（每行一个，用于买菜清单）</label><textarea id="fIng" placeholder="西红柿&#10;鸡蛋&#10;葱花"></textarea></div>
+      <div class="form-field"><label>做法步骤（每行一步）</label><textarea id="fSteps" placeholder="1. 打散鸡蛋炒熟盛出&#10;2. 炒西红柿出汁&#10;3. 倒入鸡蛋翻炒调味"></textarea></div>
+    </div>
+    <div class="m-foot">
+      <button class="btn btn-danger btn-fixed" id="dishDelete" style="display:none">🗑️ 删除</button>
+      <button class="btn btn-ghost" id="dishCancel">取消</button>
+      <button class="btn btn-primary" id="dishSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 记录弹窗 -->
+<div class="modal-mask" id="recMask">
+  <div class="modal">
+    <div class="m-head"><h3>记一笔做饭</h3><button class="close" id="recClose">✕</button></div>
+    <div class="m-body">
+      <div class="form-field"><label>是谁做的饭</label><select id="rWho"></select></div>
+      <div class="form-field"><label>做了什么菜</label><input type="text" id="rDish" placeholder="如：红烧排骨、清炒时蔬"></div>
+      <div class="form-field"><label>备注（可选）</label><input type="text" id="rNote" placeholder="比如：超好吃！"></div>
+    </div>
+    <div class="m-foot">
+      <button class="btn btn-ghost" id="recCancel">取消</button>
+      <button class="btn btn-primary" id="recSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 设置弹窗 -->
+<div class="modal-mask" id="setMask">
+  <div class="modal">
+    <div class="m-head"><h3>设置</h3><button class="close" id="setClose">✕</button></div>
+    <div class="m-body">
+      <div class="form-field"><label>对方昵称 A（👈左边）</label><input type="text" id="setA"></div>
+      <div class="form-field"><label>对方昵称 B（👉右边）</label><input type="text" id="setB"></div>
+      <p style="font-size:12px;color:var(--muted)">点击上方头像也可以快速改名。</p>
+    </div>
+    <div class="m-foot">
+      <button class="btn btn-danger btn-fixed" id="btnReset">恢复默认</button>
+      <button class="btn btn-primary" id="setSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="state.js"></script>
+<script>
+(function(){
+  "use strict";
+  const LS_KEY = "couple_meal_app_v1";
+  const $ = (id) => document.getElementById(id);
+  let SYNC = location.protocol === "http:" || location.protocol === "https:";
+  let state = StateLib.defaultState();
+  let currentCat = "全部";
+
+  function today(){ return new Date().toDateString(); }
+  function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1800); }
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function setStatus(kind){
+    const el = $("syncStatus");
+    if(kind === "cloud"){ el.textContent = "☁️ 云端同步"; el.className = "sync-pill on"; }
+    else if(kind === "reconnect"){ el.textContent = "🔌 重连中…"; el.className = "sync-pill warn"; }
+    else { el.textContent = "📴 本地模式"; el.className = "sync-pill"; }
+  }
+
+  // 本地模式持久化
+  function loadLocal(){
+    try { const raw = localStorage.getItem(LS_KEY); if(raw){ const s = JSON.parse(raw); if(s && s.dishes) return StateLib.normalize(s); } } catch(e){}
+    return StateLib.defaultState();
+  }
+  function saveLocal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+
+  // 唯一的写入口：乐观更新 + 提交到服务器（云端模式）或写入本地
+  function mutate(op){
+    StateLib.applyOp(state, op);
+    renderAll();
+    if(SYNC){
+      fetch("/api/op", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(op)
+      }).catch(()=> toast("同步失败，请检查连接"));
+    } else {
+      saveLocal();
+    }
+  }
+
+  function todaySelections(){ return state.selections[today()] || { a:[], b:[] }; }
+  function dishById(name){ return state.dishes.find(d => d.name === name); }
+
+  // ---- 渲染 ----
+  function renderAll(){ renderNames(); renderToday(); renderCookbook(); renderShopping(); renderRecords(); }
+  function renderNames(){
+    $("nameA").textContent = state.names.a;
+    $("nameB").textContent = state.names.b;
+    const s = todaySelections();
+    $("countA").textContent = s.a.length ? `点了 ${s.a.length} 道菜` : "今天还没点菜";
+    $("countB").textContent = s.b.length ? `点了 ${s.b.length} 道菜` : "今天还没点菜";
+    $("todayDate").textContent = today();
+    $("shopDate").textContent = today();
+  }
+  function slotHtml(who){
+    const key = who==='a' ? 'a' : 'b';
+    const list = todaySelections()[key];
+    const name = key==='a' ? state.names.a : state.names.b;
+    const items = list.map(n => {
+      const d = dishById(n);
+      return `<span class="chip">${d?d.emoji:"🍽️"} ${escapeHtml(n)} <span class="del" data-del="${key}" data-name="${escapeHtml(n)}">✕</span></span>`;
+    }).join("");
+    return `
+      <div class="slot-head">
+        <span class="who">${key==='a'?"🧑":"👩"} ${escapeHtml(name)}</span>
+        <span class="count">${list.length} 道菜</span>
+        <span class="actions">
+          <button class="btn btn-ghost" style="padding:7px 14px;font-size:13px" data-pick="${key}">＋ 点菜</button>
+        </span>
+      </div>
+      <div class="chip-list">${items || `<span class="empty">还没点菜，点右边「＋ 点菜」选几道吧～</span>`}</div>`;
+  }
+  function renderToday(){
+    $("slotA").innerHTML = slotHtml('a');
+    $("slotB").innerHTML = slotHtml('b');
+  }
+  function renderCookbook(){
+    const q = $("searchDish").value.trim().toLowerCase();
+    const cat = currentCat;
+    let list = state.dishes;
+    if(cat && cat !== "全部") list = list.filter(d => d.cat === cat);
+    if(q) list = list.filter(d => d.name.toLowerCase().includes(q) || (d.ing||[]).some(i => i.toLowerCase().includes(q)));
+    $("dishCount").textContent = state.dishes.length + " 道菜";
+    $("dishList").innerHTML = list.map(d => `
+      <div class="dish-card" data-dish="${escapeHtml(d.name)}">
+        <div class="dish-top"><span class="dish-emoji">${d.emoji||"🍽️"}</span><span class="dish-name">${escapeHtml(d.name)}</span></div>
+        <div class="dish-cat">${escapeHtml(d.cat)}</div>
+        <div class="dish-ing">${escapeHtml((d.ing||[]).join(" · "))}</div>
+      </div>`).join("") || `<div class="empty" style="grid-column:1/-1">没有找到匹配的菜，点右上角「＋ 加菜」添加吧～</div>`;
+  }
+  function renderCatFilter(){
+    const cats = ["全部", ...Array.from(new Set(state.dishes.map(d => d.cat).filter(Boolean)))];
+    $("catFilter").innerHTML = cats.map(c => `<button class="${c===currentCat?'active':''}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join("");
+  }
+  function renderShopping(){
+    const sel = todaySelections();
+    const all = [...sel.a, ...sel.b];
+    const map = new Map();
+    all.forEach(n => { const d = dishById(n); if(d) (d.ing||[]).forEach(i => { const k = i.trim(); if(k) map.set(k, (map.get(k)||0)+1); }); });
+    const shop = state.shopping[today()] || { extra:[], done:{} };
+    const ingredients = Array.from(map.keys()).sort();
+    const extra = shop.extra || [];
+    const total = ingredients.length + extra.length;
+    const doneCount = [...ingredients, ...extra].filter(i => shop.done && shop.done[i]).length;
+    $("shopProgress").style.width = total ? (doneCount/total*100)+"%" : "0%";
+    const row = (name, src, done) => `
+      <div class="shop-item ${done?'done':''}">
+        <input type="checkbox" data-shop="${escapeHtml(name)}" ${done?'checked':''}>
+        <div class="txt">${escapeHtml(name)}</div>
+        <span class="src">${src}</span>
+        <button class="rm" data-shop-rm="${escapeHtml(name)}">✕</button>
+      </div>`;
+    let html = ingredients.map(n => row(n, map.get(n)>1?"×"+map.get(n):"", !!shop.done[n])).join("");
+    html += extra.map(n => row(n, "额外", !!shop.done[n])).join("");
+    if(!total) html = `<div class="empty">还没点菜，先去「今日菜单」点菜，食材会自动出现在这里。</div>`;
+    $("shopList").innerHTML = html;
+  }
+  function renderRecords(){
+    const recs = state.records.slice().reverse();
+    $("recordList").innerHTML = recs.map(r => `
+      <div class="record-item">
+        <span class="r-emoji">${r.emoji||"🍳"}</span>
+        <div class="r-main"><div class="r-title">${escapeHtml(r.who)} · ${escapeHtml(r.dish)}</div>
+        <div class="r-sub">${escapeHtml(r.date)}${r.note?" · "+escapeHtml(r.note):""}</div></div>
+        <button class="r-del" data-rec="${escapeHtml(r.id)}">🗑️</button>
+      </div>`).join("") || `<div class="empty">还没有记录，一起做顿饭，然后记下来吧～</div>`;
+  }
+
+  function randomDish(){
+    if(!state.dishes.length) return toast("菜谱库还是空的");
+    const d = state.dishes[Math.floor(Math.random()*state.dishes.length)];
+    $("luckyResult").innerHTML = `<span style="font-size:44px">${d.emoji||"🍽️"}</span><span class="name">${escapeHtml(d.name)}</span>`;
+  }
+  function randomCook(){
+    const who = Math.random()<0.5 ? state.names.a : state.names.b;
+    $("luckyResult").innerHTML = `<span style="font-size:44px">${Math.random()<0.5?"👨‍🍳":"👩‍🍳"}</span><span class="name">${escapeHtml(who)} 来做！</span>`;
+  }
+
+  // ---- 选菜弹窗 ----
+  let pickWho = 'a', pickSel = new Set();
+  function openPick(who){
+    pickWho = who;
+    const cur = todaySelections()[who];
+    pickSel = new Set(cur);
+    $("pickTitle").textContent = (who==='a'?state.names.a:state.names.b) + " 想吃什么？";
+    $("pickBody").innerHTML = state.dishes.map(d => `
+      <div class="pick-item ${pickSel.has(d.name)?'selected':''}" data-p="${escapeHtml(d.name)}">
+        <span class="p-emoji">${d.emoji||"🍽️"}</span>
+        <div><div class="p-name">${escapeHtml(d.name)}</div><div class="p-ing">${escapeHtml(d.cat)} · ${escapeHtml((d.ing||[]).slice(0,3).join("、"))}</div></div>
+        <span class="p-check">${pickSel.has(d.name)?"✅":""}</span>
+      </div>`).join("") || `<div class="empty">菜谱库是空的，先去加几道菜吧</div>`;
+    $("pickMask").classList.add("show");
+  }
+  function closePick(){ $("pickMask").classList.remove("show"); }
+  function confirmPick(){
+    mutate({ type:"selectionSet", who: pickWho, dishes: Array.from(pickSel) });
+    closePick();
+    toast("点菜成功～");
+  }
+
+  // ---- 菜谱弹窗 ----
+  let editingDish = null;
+  function openDish(dish){
+    editingDish = dish ? dish.name : null;
+    $("dishTitle").textContent = dish ? "编辑菜品" : "添加菜品";
+    $("dishDelete").style.display = dish ? "" : "none";
+    $("fName").value = dish?dish.name:"";
+    $("fEmoji").value = dish?dish.emoji:"";
+    $("fCat").value = dish?dish.cat:"荤菜";
+    $("fIng").value = dish?(dish.ing||[]).join("\n"):"";
+    $("fSteps").value = dish?(dish.steps||[]).join("\n"):"";
+    $("dishMask").classList.add("show");
+  }
+  function closeDish(){ $("dishMask").classList.remove("show"); }
+  function saveDish(){
+    const name = $("fName").value.trim();
+    if(!name) return toast("菜名不能为空");
+    const dish = {
+      name,
+      emoji: $("fEmoji").value.trim() || guessEmoji(name),
+      cat: $("fCat").value,
+      ing: $("fIng").value.split("\n").map(s=>s.trim()).filter(Boolean),
+      steps: $("fSteps").value.split("\n").map(s=>s.trim()).filter(Boolean)
+    };
+    if(editingDish){
+      mutate({ type:"dishUpdate", oldName: editingDish, dish });
+      toast("已更新");
+    } else {
+      if(state.dishes.some(d => d.name === name)) return toast("已经有这道菜啦");
+      mutate({ type:"dishAdd", dish });
+      toast("添加成功");
+    }
+    closeDish();
+  }
+  function deleteDish(){
+    if(editingDish && confirm("确定删除「" + editingDish + "」吗？")){
+      mutate({ type:"dishDelete", name: editingDish });
+      closeDish();
+      toast("已删除");
+    }
+  }
+  function guessEmoji(name){
+    const map = [["鸡","🍗"],["鱼","🐟"],["虾","🦐"],["肉","🥩"],["排骨","🍖"],["蛋","🥚"],["豆腐","🧊"],["土豆","🥔"],["西红柿","🍅"],["青椒","🫑"],["茄子","🍆"],["黄瓜","🥒"],["面","🍜"],["饭","🍚"],["汤","🍲"],["菜","🥬"],["奶","🍮"]];
+    for(const [k,e] of map){ if(name.includes(k)) return e; }
+    return "🍽️";
+  }
+
+  // ---- 记录弹窗 ----
+  function openRecord(){
+    $("rWho").innerHTML = `<option>${escapeHtml(state.names.a)}</option><option>${escapeHtml(state.names.b)}</option>`;
+    $("rDish").value = ""; $("rNote").value = "";
+    $("recMask").classList.add("show");
+  }
+  function closeRecord(){ $("recMask").classList.remove("show"); }
+  function saveRecord(){
+    const who = $("rWho").value, dish = $("rDish").value.trim();
+    if(!dish) return toast("写一下做了什么菜吧");
+    mutate({ type:"recordAdd", record: { id: StateLib.genId(), who, dish, note: $("rNote").value.trim(), date: new Date().toLocaleString("zh-CN"), emoji:"🍳" } });
+    closeRecord();
+    toast("记好啦～");
+  }
+
+  // ---- 设置 ----
+  function openSettings(){
+    $("setA").value = state.names.a; $("setB").value = state.names.b;
+    $("setMask").classList.add("show");
+  }
+  function closeSettings(){ $("setMask").classList.remove("show"); }
+  function saveSettings(){
+    const a = $("setA").value.trim(), b = $("setB").value.trim();
+    mutate({ type:"namesSet", a, b });
+    closeSettings();
+    toast("已保存");
+  }
+  function rename(who){
+    const cur = who==='a'?state.names.a:state.names.b;
+    const v = prompt("给 " + cur + " 换个昵称：", cur);
+    if(v && v.trim()){
+      mutate({ type:"namesSet", a: who==='a'?v.trim():state.names.a, b: who==='b'?v.trim():state.names.b });
+    }
+  }
+
+  // ---- 事件绑定 ----
+  function bindEvents(){
+    $("tabs").addEventListener("click", e => {
+      const btn = e.target.closest("button"); if(!btn) return;
+      const v = btn.dataset.view; if(!v) return;
+      document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+      $("view-"+v).classList.add("active");
+    });
+
+    document.addEventListener("click", e => {
+      const pick = e.target.closest("[data-pick]");
+      if(pick){ openPick(pick.dataset.pick); return; }
+      const del = e.target.closest("[data-del]");
+      if(del){
+        const sel = todaySelections();
+        const key = del.dataset.del, name = del.dataset.name;
+        mutate({ type:"selectionSet", who: key, dishes: sel[key].filter(n => n !== name) });
+        return;
+      }
+      const dc = e.target.closest("[data-dish]");
+      if(dc){ const d = dishById(dc.dataset.dish); if(d) openDish(d); return; }
+      const sc = e.target.closest("[data-shop]");
+      if(sc){ mutate({ type:"shopToggle", item: sc.dataset.shop, checked: sc.checked }); return; }
+      const srm = e.target.closest("[data-shop-rm]");
+      if(srm){ mutate({ type:"shopRemove", item: srm.dataset.shopRm }); return; }
+      const rdel = e.target.closest("[data-rec]");
+      if(rdel){ mutate({ type:"recordDelete", id: rdel.dataset.rec }); return; }
+    });
+
+    $("pickBody").addEventListener("click", e => {
+      const it = e.target.closest(".pick-item"); if(!it) return;
+      const n = it.dataset.p;
+      if(pickSel.has(n)) pickSel.delete(n); else pickSel.add(n);
+      it.classList.toggle("selected");
+      it.querySelector(".p-check").textContent = pickSel.has(n)?"✅":"";
+    });
+    $("pickOk").addEventListener("click", confirmPick);
+    $("pickCancel").addEventListener("click", closePick);
+    $("pickClose").addEventListener("click", closePick);
+
+    $("btnAddDish").addEventListener("click", ()=>openDish(null));
+    $("searchDish").addEventListener("input", renderCookbook);
+    $("catFilter").addEventListener("click", e => {
+      const b = e.target.closest("button"); if(!b) return;
+      currentCat = b.dataset.cat; renderCatFilter(); renderCookbook();
+    });
+    $("dishSave").addEventListener("click", saveDish);
+    $("dishCancel").addEventListener("click", closeDish);
+    $("dishClose").addEventListener("click", closeDish);
+    $("dishDelete").addEventListener("click", deleteDish);
+
+    $("btnShopAdd").addEventListener("click", ()=>{
+      const v = $("shopInput").value.trim(); if(!v) return;
+      mutate({ type:"shopAdd", item: v });
+      $("shopInput").value = "";
+    });
+    $("shopInput").addEventListener("keydown", e => { if(e.key==="Enter") $("btnShopAdd").click(); });
+    $("btnRefreshShop").addEventListener("click", ()=> toast("清单已根据今日点菜自动生成"));
+
+    $("btnAddRecord").addEventListener("click", openRecord);
+    $("recSave").addEventListener("click", saveRecord);
+    $("recCancel").addEventListener("click", closeRecord);
+    $("recClose").addEventListener("click", closeRecord);
+
+    $("btnSettings").addEventListener("click", openSettings);
+    $("setSave").addEventListener("click", saveSettings);
+    $("setClose").addEventListener("click", closeSettings);
+    $("btnReset").addEventListener("click", ()=>{
+      if(confirm("确定要恢复默认数据吗？会清空点菜、清单和记录。")){
+        mutate({ type:"resetAll" });
+        closeSettings();
+        toast("已恢复默认");
+      }
+    });
+    $("personA").addEventListener("click", ()=>rename('a'));
+    $("personB").addEventListener("click", ()=>rename('b'));
+
+    $("btnRandomDish").addEventListener("click", randomDish);
+    $("btnRandomCook").addEventListener("click", randomCook);
+    $("btnClearToday").addEventListener("click", ()=>{
+      if(confirm("确定清空今天的点菜吗？")){ mutate({ type:"selectionClear" }); toast("已清空"); }
+    });
+
+    document.querySelectorAll(".modal-mask").forEach(m => {
+      m.addEventListener("click", e => { if(e.target===m) m.classList.remove("show"); });
+    });
+  }
+
+  function startSSE(){
+    const es = new EventSource("/api/events");
+    es.onmessage = (e) => {
+      try {
+        state = StateLib.normalize(JSON.parse(e.data));
+        renderAll();
+        setStatus("cloud");
+      } catch(_){}
+    };
+    es.onerror = () => setStatus("reconnect"); // EventSource 会自动重连
+  }
+
+  async function boot(){
+    renderCatFilter();
+    renderAll();
+    bindEvents();
+    if(SYNC){
+      try {
+        const r = await fetch("/api/state");
+        if(!r.ok) throw new Error("bad status");
+        state = StateLib.normalize(await r.json());
+        renderCatFilter();
+        renderAll();
+        setStatus("cloud");
+        startSSE();
+        return;
+      } catch(e){
+        // 服务器不可用，退回本地模式
+        SYNC = false;
+      }
+    }
+    state = loadLocal();
+    renderCatFilter();
+    renderAll();
+    setStatus("local");
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
